@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Simulación de Funciones</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: Arial; text-align: center; }
+    canvas { max-width: 90%; margin: auto; }
+    .controls { margin: 15px; }
+    button { margin: 5px; padding: 8px 12px; }
+  </style>
+</head>
+<body>
+
+<h2>Simulación Interactiva de Funciones</h2>
+
+<div class="controls">
+  Zoom: <input type="range" id="zoom" min="5" max="30" value="10" />
+  <br/><br/>
+  <button onclick="move(-2,0)">⬅️</button>
+  <button onclick="move(2,0)">➡️</button>
+  <button onclick="move(0,2)">⬆️</button>
+  <button onclick="move(0,-2)">⬇️</button>
+</div>
+
+<canvas id="chart"></canvas>
+
+<script>
+let centerX = 0;
+let centerY = 0;
+
+function generateData(range) {
+  let data1 = [], data2 = [], data3 = [];
+
+  for (let x = centerX - range; x <= centerX + range; x += 0.5) {
+    data1.push({x: x, y: x*x - 4});
+    data2.push({x: x, y: x - 1});
+    data3.push({x: x, y: 2*x - 5});
+  }
+
+  return {data1, data2, data3};
+}
+
+const ctx = document.getElementById('chart').getContext('2d');
+let chart;
+
+function drawChart() {
+  let zoom = document.getElementById('zoom').value;
+  let {data1, data2, data3} = generateData(zoom);
+
+  if(chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: 'scatter',
+    data: {
+      datasets: [
+        {
+          label: 'y = x² - 4',
+          data: data1,
+          showLine: true
+        },
+        {
+          label: 'y = x - 1',
+          data: data2,
+          showLine: true
+        },
+        {
+          label: 'y = 2x - 5',
+          data: data3,
+          showLine: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          type: 'linear',
+          position: 'center'
+        },
+        y: {
+          position: 'center'
+        }
+      },
+      plugins: {
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return `(${context.raw.x.toFixed(2)}, ${context.raw.y.toFixed(2)})`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+function move(dx, dy) {
+  centerX += dx;
+  centerY += dy;
+  drawChart();
+}
+
+document.getElementById('zoom').addEventListener('input', drawChart);
+
+// Inicial
+drawChart();
+</script>
+
+</body>
+</html>
